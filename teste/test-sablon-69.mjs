@@ -223,6 +223,8 @@ for (const [cheie, N] of Object.entries(NISE)) t(`11 înfățișarea „${cheie}
   const cu = (pagina, d = dSalon, opt = {}) => randeazaSite(pSalon, d, { mod: 'static', pagina, baza: 'https://salon-liniste.ro', fonturi: '/_f', formular: F, ...opt });
   const c = cu('contact');
   t('16 butonul formularului spune ce primește omul, nu „Trimite”', />Vreau să primesc un răspuns<\/button>/.test(c) && !/>Trimite<\/button>/.test(c));
+  // 3 dec. 2026 (QA, C10): un <button> nu moștenește singur fontul paginii; fără regulă, butonul formularului ieșea în Arial
+  t('16 butonul formularului are fontul paginii, nu pe cel al browserului', /\.b\{[^}]*font-family:inherit/.test(c));
   // s3d (27 nov. 2026): pe un site cu „tu”, butonul n-are persoana a doua; verificarea adresării citea „răspundeți” ca „dumneavoastră” (C8). La „dumneavoastră” rămâne cum era.
   t('16 s3d: pe un site cu „tu”, butonul formularului n-are persoana a doua (C8)', !/<button[^>]*>[^<]*(?:ți|ti)<\/button>/.test(c));
   t('16 s3d: pe un site cu „dumneavoastră”, butonul rămâne „Vreau să-mi răspundeți”', />Vreau să-mi răspundeți<\/button>/.test(cu('contact', { ...dSalon, adresare: 'dumneavoastra' })));
