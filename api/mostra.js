@@ -1,14 +1,13 @@
 // Vercel serverless: /m/<slug> → RPC mostra_date + mostra_vizualizare (blochează prețurile la prima deschidere) + catalog_public(slug) → pagina Mostrei.
 // 3 dec. 2026: dacă firma are un clip filmat de Alexandru (Storage: demo-video/<lead_id>/clip.*), /m/<slug> deschide întâi ușa
 // (sigla, câteva fraze, clipul și butonul spre Mostră); Mostra însăși e la /m/<slug>?p=mostra. Fără clip, totul merge ca până acum.
-import { randeazaMostra, mostraExpirata, mostraDejaClient } from '../lib/mostra.js';
+import { randeazaMostra, mostraExpirata, mostraDejaClient, termenPentru } from '../lib/mostra.js';
 import { randeazaUsa } from '../lib/mostra-usa.js';
 
 const URL_SB = process.env.SUPABASE_URL;
 const KEY_SB = process.env.SUPABASE_KEY;
 const KEY_SERV = process.env.SUPABASE_SERVICE_KEY;
 const H = () => ({ apikey: KEY_SB, Authorization: `Bearer ${KEY_SB}`, 'Content-Type': 'application/json' });
-const TERMEN = { beauty: 'salon', salon: 'salon', wellness: 'spa', spa: 'spa', barbershop: 'barbershop', frizerie: 'frizerie', horeca: 'restaurant', restaurant: 'restaurant', cafenea: 'cafenea', medical: 'clinică', clinica: 'clinică', dental: 'cabinet stomatologic', stomatologie: 'cabinet stomatologic', estetic: 'clinică de estetică', imobiliare: 'agenție imobiliară', fitness: 'sală de fitness' };
 const rpc = async (fn, body) => { const r = await fetch(`${URL_SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H(), body: JSON.stringify(body) }); if (!r.ok) return null; const t = await r.text(); try { return t ? JSON.parse(t) : null; } catch { return null; } };
 
 // Clipul firmei: cel mai nou fișier clip.mp4 / clip.mov / clip.webm din folderul leadului, cu un link semnat de 6 ore.
@@ -61,7 +60,9 @@ export default async function handler(req, res) {
     const host = req.headers.host || 'demo.alesign.net';
     const d = {
       slug, firma: m.firma, zona: m.zona, rating: m.rating, nr_recenzii: m.nr_recenzii,
-      termen: TERMEN[String(m.nisa || '').toLowerCase()] || 'firmă',
+      termen: termenPentru(m.nisa, m.firma),
+      // „Mulțumesc pentru discuție” doar când am vorbit: statusul „Interesat” îl pune Alexandru după apel
+      vorbit: m.status === 'Interesat',
       ramura, scor: scor == null && ramura === 'site_slab' ? 0 : scor,
       probleme: Array.isArray(m.audit_probleme) ? m.audit_probleme : [],
       demo_url: `https://${host}/${m.demo_slug}`,
