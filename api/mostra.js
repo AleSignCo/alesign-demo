@@ -1,6 +1,6 @@
 // Vercel serverless: /m/<slug> → RPC mostra_date + mostra_vizualizare (blochează prețurile la prima deschidere) + catalog_public(slug) → pagina Mostrei.
-// 3 dec. 2026: dacă firma are un clip filmat de Alexandru (Storage: demo-video/<lead_id>/clip.*), /m/<slug> deschide întâi ușa
-// (sigla, câteva fraze, clipul și butonul spre Mostră); Mostra însăși e la /m/<slug>?p=mostra. Fără clip, totul merge ca până acum.
+// 3 dec. 2026: /m/<slug> deschide întâi pagina de pornire (sigla, câteva fraze, butonul Mostrei și, dacă firma are un clip filmat de
+// Alexandru în Storage, la demo-video/<lead_id>/clip.*, butonul clipului). Mostra însăși e la /m/<slug>?p=mostra.
 import { randeazaMostra, mostraExpirata, mostraDejaClient, termenPentru } from '../lib/mostra.js';
 import { randeazaUsa } from '../lib/mostra-usa.js';
 
@@ -11,7 +11,7 @@ const H = () => ({ apikey: KEY_SB, Authorization: `Bearer ${KEY_SB}`, 'Content-T
 const rpc = async (fn, body) => { const r = await fetch(`${URL_SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H(), body: JSON.stringify(body) }); if (!r.ok) return null; const t = await r.text(); try { return t ? JSON.parse(t) : null; } catch { return null; } };
 
 // Clipul firmei: cel mai nou fișier clip.mp4 / clip.mov / clip.webm din folderul leadului, cu un link semnat de 6 ore.
-// Orice lipsă (cheia, găleata, fișierul) înseamnă „fără clip”: Mostra se deschide direct, ca înainte.
+// Orice lipsă (cheia, găleata, fișierul) înseamnă „fără clip”: pagina de pornire rămâne doar cu butonul Mostrei.
 export async function clipPentru(leadId, { f = fetch, url = URL_SB, cheie = KEY_SERV } = {}) {
   if (!url || !cheie || !/^\d+$/.test(String(leadId || ''))) return null;
   const hs = { apikey: cheie, Authorization: `Bearer ${cheie}`, 'Content-Type': 'application/json' };
@@ -40,19 +40,16 @@ export default async function handler(req, res) {
     // clientul care apasă iar pe linkul Mostrei (SQL 26: mostra_date dă și statusul): fără configurator, fără cerere nouă; îl trimitem la spațiul lui
     if (m.status === 'Client') { res.setHeader('Cache-Control', 'private, no-store'); res.status(200).send(mostraDejaClient({ firma: m.firma })); return; }
 
-    // ușa: doar când firma are clip și omul n-a apăsat încă „Deschide Mostra”. Deschiderea linkului se numără aici, o singură dată.
+    // pagina de pornire: la fiecare firmă, cât omul n-a apăsat încă „Deschide Mostra”. Deschiderea linkului se numără aici, o singură dată.
     const dinUsa = String(req.query.p || '') === 'mostra';
-    const clip = dinUsa ? null : await clipPentru(m.lead_id);
-    if (clip) {
-      await rpc('mostra_vizualizare', { p_slug: slug });
+    if (!dinUsa) {
+      const [clip] = await Promise.all([clipPentru(m.lead_id), rpc('mostra_vizualizare', { p_slug: slug })]);
       res.setHeader('Cache-Control', 'private, no-store');
       res.status(200).send(randeazaUsa({ firma: m.firma, rating: m.rating, nr_recenzii: m.nr_recenzii, expira_la: m.mostra_expira, clip, mostra_url: `/m/${slug}?p=mostra` }));
       return;
     }
 
-    // întâi vizualizarea (fixează prețurile 7 zile de la prima deschidere), apoi catalogul cu prețurile blocate
-    // (venit din ușă, linkul e deja numărat; mostra_vizualizare nu schimbă prețurile blocate la prima deschidere)
-    if (!dinUsa) await rpc('mostra_vizualizare', { p_slug: slug });
+    // Mostra se deschide doar din pagina de pornire, unde linkul a fost deja numărat și prețurile blocate (mostra_vizualizare)
     const catalog = (await rpc('catalog_public', { p_slug: slug })) || { pachete: [], module: [], reguli: {}, setari: {}, blocat: {} };
 
     const scor = m.audit_scor == null ? null : Number(m.audit_scor);
