@@ -31,14 +31,25 @@ t('AC6: orice animație stă doar unde omul n-a cerut mai puțină mișcare', !/
 t('AC6: opritorul general a rămas', cssDin(acasa).includes('@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}'));
 t('nimic nu e ascuns în starea de bază (fără mișcare, pagina e întreagă)', !/opacity:0(?![.\d])/.test(rest) && !/visibility:hidden/.test(rest) && !/display:none/.test(rest.replace(/\.b\.gol::before\{display:none\}/, '').replace(/\.pasi::before\{display:none\}/g, '')));
 const aparitie = (S.match(/main section:not\(\.erou\)[^{]*\{([^}]*)\}/) || [])[1] || '';
-t('aparițiile la derulare n-au umplere: sub ecran, elementul stă firesc (capturile QA îl văd)', /animation:v-apare var\(--ease\);animation-timeline:view\(\)/.test(aparitie) && !/both|forwards|backwards/.test(aparitie));
+t('aparițiile la derulare n-au umplere: sub ecran, elementul stă firesc (capturile QA îl văd)', /animation:v-ridica var\(--ease\);animation-timeline:view\(\)/.test(aparitie) && !/both|forwards|backwards/.test(aparitie));
+// s3d: o animație legată de poziția paginii nu are voie să schimbe opacitatea. Cât elementul stă în josul ecranului, textul ar rămâne stins, sub contrastul cerut (AC1, AC8).
+const cadreDe = (nume) => (S.match(new RegExp('@keyframes ' + nume + '\\{(?:[^{}]*\\{[^{}]*\\})*[^{}]*\\}')) || [''])[0];
+const legate = [...S.matchAll(/animation:(v-[\w-]+)[^;}]*;animation-timeline:(?:view|scroll)\(/g)].map((m) => m[1]);
+t('s3d: animațiile legate de derulare nu schimbă opacitatea (AC1, AC8)', legate.length >= 5 && legate.every((x) => cadreDe(x) && !/opacity/.test(cadreDe(x))), [...new Set(legate)].join(', '));
+t('s3d: cadrele de urcare există și n-au decât deplasarea', /@keyframes v-ridica\{from\{transform:translateY\(\d+px\)\}\}/.test(S));
 t('titlul primului ecran doar urcă, nu se stinge (LCP)', /@keyframes v-urca\{from\{transform:translateY\(\d+px\)\}\}/.test(S) && /\.erou h1\{animation:v-urca/.test(S));
 t('niciun element lipit de ecran în plus (M6)', !/position:(?:fixed|sticky)/.test(S));
 
 // 3. faptele de sub buton vin doar din Dosar
 const fapte = (h) => (h.match(/<ul class="fapte">([\s\S]*?)<\/ul>/) || [])[1] || '';
-t('faptele: adresa și orele deschise, din Dosar', /<li>Str\. Exemplului nr\.(?:&nbsp;| )12, Sector(?:&nbsp;| )1<\/li>/.test(fapte(acasa)) && /Marți–Vineri/.test(fapte(acasa)) && /Sâmbătă/.test(fapte(acasa)), fapte(acasa).replace(/<[^>]+>/g, ' | ').slice(0, 120));
-t('faptele: rândul cu „închis” nu apare', !/nchis/.test(fapte(acasa)));
+t('faptele: adresa și programul, din Dosar', /<li>Str\. Exemplului nr\.(?:&nbsp;| )12, Sector(?:&nbsp;| )1<\/li>/.test(fapte(acasa)) && /Marți–Vineri/.test(fapte(acasa)) && /Sâmbătă/.test(fapte(acasa)), fapte(acasa).replace(/<[^>]+>/g, ' | ').slice(0, 120));
+// s3d: programul apare întreg, ca în Dosar, sau deloc (A3). O parte din program, citită lângă Dosar, arată ca alt program.
+const text = (h) => h.replace(/<[^>]+>/g, '|').replace(/&nbsp;/g, ' ');
+t('s3d faptele: programul apare întreg, fiecare rând în căsuța lui, cu rândul „închis”', text(fapte(acasa)).includes('|Marți–Vineri 10:00–20:00||Sâmbătă 9:00–16:00||Duminică și luni închis|') && (fapte(acasa).match(/<li>/g) || []).length === 4, text(fapte(acasa)).slice(0, 160));
+const lung = pag('acasa', dosar({ program: 'Luni 9:00–17:00\nMarți 9:00–17:00\nMiercuri 9:00–17:00\nJoi 9:00–17:00\nVineri 9:00–15:00\nSâmbătă închis\nDuminică închis' }));
+t('s3d faptele: un program de peste trei rânduri nu apare pe primul ecran; adresa rămâne', /class="fapte"/.test(lung) && /Str\. Exemplului/.test(fapte(lung)) && !/Luni|Vineri|nchis/.test(fapte(lung)), text(fapte(lung)).slice(0, 120));
+t('s3d faptele: programul lung rămâne pe Contact, întreg', /Sâmbătă închis/.test(pag('contact', dosar({ program: 'Luni 9:00–17:00\nMarți 9:00–17:00\nMiercuri 9:00–17:00\nJoi 9:00–17:00\nVineri 9:00–15:00\nSâmbătă închis\nDuminică închis' })).replace(/&nbsp;/g, ' ')));
+t('s3d faptele: un program de un rând apare', text(fapte(pag('acasa', dosar({ program: 'Zilnic 8:00–22:00' })))).includes('Zilnic 8:00–22:00'));
 t('faptele: fără adresă și fără program, lista lipsește', !/class="fapte"/.test(pag('acasa', { firma: 'Salon Test', nisa: 'salon', identitate: { firma: 'Salon Test', nisa: 'salon' }, brand: {} })));
 t('faptele: doar pe Acasă', !/class="fapte"/.test(pag('servicii')) && !/class="fapte"/.test(pag('contact')));
 t('faptele: textul din Dosar e scăpat', /Str\. &lt;script&gt;x/.test(pag('acasa', dosar({ adresa: 'Str. <script>x</script> 1' }))));

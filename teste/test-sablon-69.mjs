@@ -222,7 +222,10 @@ for (const [cheie, N] of Object.entries(NISE)) t(`11 înfățișarea „${cheie}
   const pSalon = { site: { acasa: { inceput: { titlu: 'Un tuns în care ai timp', subtitlu: 'O singură clientă pe oră.' } }, servicii: { intro: {}, lista: [] }, despre: {}, contact: { titlu: 'Scrie-ne', text: 'Îți răspundem în aceeași zi.' } } };
   const cu = (pagina, d = dSalon, opt = {}) => randeazaSite(pSalon, d, { mod: 'static', pagina, baza: 'https://salon-liniste.ro', fonturi: '/_f', formular: F, ...opt });
   const c = cu('contact');
-  t('16 butonul formularului spune ce primește omul, nu „Trimite”', />Vreau să-mi răspundeți<\/button>/.test(c) && !/>Trimite<\/button>/.test(c));
+  t('16 butonul formularului spune ce primește omul, nu „Trimite”', />Vreau să primesc un răspuns<\/button>/.test(c) && !/>Trimite<\/button>/.test(c));
+  // s3d (27 nov. 2026): pe un site cu „tu”, butonul n-are persoana a doua; verificarea adresării citea „răspundeți” ca „dumneavoastră” (C8). La „dumneavoastră” rămâne cum era.
+  t('16 s3d: pe un site cu „tu”, butonul formularului n-are persoana a doua (C8)', !/<button[^>]*>[^<]*(?:ți|ti)<\/button>/.test(c));
+  t('16 s3d: pe un site cu „dumneavoastră”, butonul rămâne „Vreau să-mi răspundeți”', />Vreau să-mi răspundeți<\/button>/.test(cu('contact', { ...dSalon, adresare: 'dumneavoastra' })));
   t('16 câmpurile ascunse utm_*, goale, toate cinci', UTM_CAMPURI.length === 5 && UTM_CAMPURI.every((k) => c.includes(`<input type="hidden" name="${k}" value="">`)));
   t('16 pagina din care pleacă cererea e scrisă de șablon', c.includes('<input type="hidden" name="pagina" value="/contact">'));
   t('16 adresarea „tu” nu trimite a=dvs; „dumneavoastră” da', !/name="a" value="dvs"/.test(c) && /name="a" value="dvs"/.test(cu('contact', { ...dSalon, adresare: 'dumneavoastra' })));
@@ -233,7 +236,7 @@ for (const [cheie, N] of Object.entries(NISE)) t(`11 înfățișarea „${cheie}
   t('16 scriptul utm pe toate paginile site-ului cu formular, nu în previzualizare', /<script src="\/_alesign\/u\.js" defer><\/script>/.test(cu('acasa')) && /u\.js/.test(c) && !/u\.js/.test(randeazaSite(pSalon, dSalon, { mod: 'preview' })) && !/u\.js/.test(randeazaSite(pSalon, dSalon, { mod: 'static', pagina: 'acasa', baza: 'https://salon-liniste.ro' })));
   t('16 scriptul utm nu păstrează nimic în browser și nu citește identificatorii de clic', !/localStorage|sessionStorage|document\.cookie|indexedDB|gclid|fbclid|msclkid/.test(SCRIPT_UTM) && /utm_source/.test(SCRIPT_UTM));
   t('16 previzualizarea: formularul fără câmpuri utm și fără pagină', (() => { const pv = randeazaSite(pSalon, dSalon, { mod: 'preview' }); return !/name="utm_source"/.test(pv) && !/name="pagina"/.test(pv) && /Formularul pornește după publicare\./.test(pv); })());
-  t('16 limbile: cheile noi au traducere în en, de, hu; „Trimite” nu mai e cheie', ['en', 'de', 'hu'].every((l) => ['Vreau să-mi răspundeți', 'Vreau să mă sunați', 'Vreau să primesc de la', 'un singur email după programare, cu rugămintea de a lăsa o recenzie.'].every((k) => typeof UI_LIMBI[l][k] === 'string' && UI_LIMBI[l][k]) && !('Trimite' in UI_LIMBI[l])));
+  t('16 limbile: cheile noi au traducere în en, de, hu; „Trimite” nu mai e cheie', ['en', 'de', 'hu'].every((l) => ['Vreau să-mi răspundeți', 'Vreau să primesc un răspuns', 'Vreau să mă sunați', 'Vreau să primesc de la', 'un singur email după programare, cu rugămintea de a lăsa o recenzie.'].every((k) => typeof UI_LIMBI[l][k] === 'string' && UI_LIMBI[l][k]) && !('Trimite' in UI_LIMBI[l])));
   t('16 mulțumirea: telefonul sau emailul la nemedical, intervalul ales la medical', /Îți răspundem pe telefonul sau pe emailul lăsat în formular\./.test(cu('multumim')) && /Te sunăm noi, în intervalul pe care l-ai ales\./.test(cu('multumim', { ...dSalon, identitate: { ...dSalon.identitate, reglementat: 'medical' } })));
   // politica: sursa cererii, mesajele despre cerere, recenzia cu bifa ei, Brevo
   const leg = { denumire: 'Salon Liniște SRL', cui: '123', sediu: 'Iași' };
