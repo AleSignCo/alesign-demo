@@ -111,6 +111,22 @@
   .js .citit { display: block; }
   .citit i { display: block; height: 100%; background: var(--r); transform-origin: left; transform: scaleX(0); }
   .aminte { margin: 64px 0 0; background: var(--s); border: 1px solid var(--b); border-left: 3px solid var(--r); border-radius: 14px; padding: 18px 18px 8px; }
+  .js .aminte { border-left-color: rgba(255,42,46,.3); transition: border-color .8s ease; }
+  .js .aminte.vazut { border-left-color: var(--r); }
+  /* semnele de sus, sub butoane: câte un rând din fiecare, fiecare duce la locul lui de pe pagină */
+  .semne { list-style: none; margin: 26px 0 0; padding: 0; border-top: 1px solid var(--b); max-width: 580px; }
+  .semne li { border-bottom: 1px solid var(--b); }
+  .semne a { display: block; padding: 12px 0; text-decoration: none; color: var(--d); font-size: 15px; line-height: 1.45; }
+  .semne a:hover { color: var(--t); }
+  .semne b, .semn b { display: block; color: var(--r); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 2px; }
+  .semn { margin: 18px 0 0; color: var(--d); font-size: 15px; }
+  /* „Ce pachet iei”: variantele, cu prețul din catalog */
+  .aminte .variante { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 12px; }
+  .aminte .variante li { margin: 0; font-size: 16px; font-weight: 400; }
+  .variante .cand { display: block; font-size: 13px; font-weight: 700; color: var(--f); }
+  .variante b { font-size: 18px; }
+  .variante .d { font-size: 15px; }
+  .variante .cat { color: var(--r); font-weight: 700; white-space: nowrap; }
   .aminte .titlu { font-size: clamp(19px, 4.6vw, 23px); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; margin: 0 0 10px; }
   .aminte ul { margin: 0 0 14px; padding: 0 0 0 20px; }
   .aminte li { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
@@ -223,19 +239,31 @@
       </button>
       <p class="nu">Clipul nu pornește pe telefonul ăsta. Tot ce spun în el e scris mai jos.</p>
     </div>
-    <p class="lead">Sunt Alexandru Pavăl. Îți țin firma la vedere în fiecare zi: scriu și public postările, țin la zi fișa Google și îți fac sau îți îngrijesc site-ul. Tu nu mai scrii nimic seara, după program. Rămâi două minute: îți arăt cum arată, apoi îți spun pas cu pas ce ai de făcut.</p>
+    <p class="lead">Sunt Alexandru Pavăl. Îți țin firma la vedere în fiecare zi: scriu și public postările, țin la zi fișa Google și îți fac sau îți îngrijesc site-ul. Ție îți rămâne timpul pe care acum îl pierzi făcând aceleași lucruri, zi de zi. Rămâi două minute: îți arăt cum arată, apoi îți spun pas cu pas ce ai de făcut.</p>
     <div class="rand">
       <a class="btn" data-lista href="https://tally.so/r/bZ9qe6?sursa=site">Intră pe lista SISTEM<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
       <a class="btn gol" href="#produs">Vezi ce face</a>
     </div>
+    <ul class="semne">
+      <li><a href="#garantie"><b>Și dacă nu iese?</b>90 de zile cu rezultate sau banii înapoi, cu pragul scris în contract.</a></li>
+      <li><a href="#pachet"><b>Ce pachet iei</b>Dacă n-ai site, Launch. Dacă ai, Growth sau, ca început mai ușor, Presence.</a></li>
+      <li><a href="#lista"><b>Ține minte</b><span data-reducere="Pe lista SISTEM ai {p} % reducere la abonamentul lunar, până pe {zi}. Intrarea nu te costă nimic.">Pe lista SISTEM ai reducere la abonamentul lunar, iar intrarea nu te costă nimic.</span></a></li>
+    </ul>
   </div>
 
   <section id="dece">
     <p class="ochi">1 · De ce contează</p>
-    <h2>Clienții nu aleg cel mai bun. Aleg pe cine <em>văd primul.</em></h2>
-    <p class="d mare">Tu lucrezi bine și ai oameni care revin de ani de zile. Cine te caută azi pe telefon nu știe asta. Vede întâi firmele cu postări de ieri, cu fișa Google la zi și cu un site care se deschide repede.</p>
-    <p class="d mare">Asta se poate repara. Și nu trebuie s-o faci tu, seara, după program.</p>
+    <h2>Clienții nu aleg pe cel mai bun. Aleg pe cine văd primul și pe cine le-a răspuns <em>înainte să întrebe.</em></h2>
+    <p class="d mare">Tu lucrezi bine și ai oameni care revin de ani de zile. Cine te caută azi pe telefon nu știe asta. Are întrebări: cât costă, unde ești, când ai deschis, cum arată ce faci.</p>
+    <p class="d mare">Alege firma care i-a răspuns deja: în postările de ieri, pe fișa Google la zi și pe un site care se deschide repede. Eu îți pun răspunsurile acolo, din timp.</p>
   </section>
+
+  <div class="aminte" data-semn="g">
+    <p class="tip">Și dacă nu iese?</p>
+    <p class="titlu">90 de zile cu rezultate sau banii înapoi, cu pragul scris în contract.</p>
+    <p class="urm">Pragul e stabilit la pornire. Dacă la trei luni ești sub el, îți dau înapoi abonamentul plătit pe cele trei luni.</p>
+    <a class="leg" href="#pleci">Vezi ce primești în cele trei luni →</a>
+  </div>
 
   <section id="produs">
     <p class="ochi">2 · Ce face</p>
@@ -269,26 +297,38 @@
     </div>
   </section>
 
-  <div class="aminte">
-    <p class="tip">Pe scurt</p>
-    <p class="titlu">Fac asta pentru trei lucruri:</p>
+  <div class="aminte" data-semn="c">
+    <p class="tip">De ce fac asta</p>
+    <p class="titlu">Pentru trei lucruri:</p>
     <ul>
       <li>Să fii la vedere când cineva caută ce vinzi.</li>
       <li>Să arăți pe internet la fel de bine cum lucrezi.</li>
-      <li>Să-ți rămână serile pentru tine.</li>
+      <li>Să-ți rămână timpul pe care acum îl pierzi făcând aceleași lucruri.</li>
     </ul>
     <p class="urm">Mai jos: cum începem, în trei pași.</p>
   </div>
 
   <section id="cum">
     <p class="ochi">3 · Cum începem</p>
-    <h2>Îmi spui o dată despre firmă. Restul e <em>treaba mea.</em></h2>
+    <h2>Îmi spui o singură dată <em>detalii despre firmă.</em></h2>
     <ol class="pasi">
-      <li><div><h3>Îmi spui despre firmă.</h3><p>Completezi o singură dată pagina de pornire: ce vinzi, cui și cu ce poze. De acolo plec.</p></div></li>
-      <li><div><h3>Lucrez eu.</h3><p>Scriu și public postările, țin la zi fișa Google și îți fac site-ul sau îl îngrijesc pe cel pe care îl ai. Nu aștept un „da” de la tine la fiecare postare.</p></div></li>
+      <li><div><h3>Îmi spui detaliile firmei.</h3><p>Completezi o singură dată pagina de pornire: ce vinzi, cui și cu ce poze. De acolo plec.</p></div></li>
+      <li><div><h3>Postările pleacă la ora lor.</h3><p>Fișa Google stă la zi, iar site-ul e făcut nou sau îngrijit, dacă ai deja unul. Nu aștept un „da” de la tine la fiecare postare.</p></div></li>
       <li><div><h3>Vezi tot, într-un singur loc.</h3><p>Ai spațiul tău, cu ce e în lucru și cu ce apare, pe zile. La o lună de la pornire primești primul raport.</p></div></li>
     </ol>
   </section>
+
+  <div class="aminte" data-semn="p">
+    <p class="tip">Ce pachet iei</p>
+    <p class="titlu">Îți spun direct ce aș lua eu în locul tău:</p>
+    <ul class="variante">
+      <li><span class="cand">Dacă n-ai site</span><b>Launch</b> <span class="d">un site nou, online în 10 zile lucrătoare, și primele 3 luni de Presence</span><span class="cat" hidden> · <span data-pret="lansare"></span> o dată</span></li>
+      <li><span class="cand">Dacă ai site și vrei și reclame</span><b>Growth</b> <span class="d">20 de postări pe lună pe trei rețele și o campanie de reclame care rulează tot timpul</span><span class="cat" hidden> · <span data-pret="crestere"></span> pe lună</span></li>
+      <li><span class="cand">Dacă vrei să începi mai ușor</span><b>Presence</b> <span class="d">12 postări pe lună pe două rețele, fișa Google la zi și raportul lunar</span><span class="cat" hidden> · <span data-pret="prezenta"></span> pe lună</span></li>
+    </ul>
+    <p class="urm">Îl alegi și îl plătești din linkul pe care îl primești după ce intri pe lista SISTEM, cu reducerea de pe listă.</p>
+    <a class="leg" href="#pachet">Nu ești sigur? Mai jos te întreb un singur lucru →</a>
+  </div>
 
   <section id="pleci">
     <p class="ochi">4 · Ce primești</p>
@@ -299,7 +339,7 @@
       <li><b>Site-ul, îngrijit</b><span>găzduit la mine și ținut la zi</span></li>
       <li><b>Un logo, dacă îți trebuie</b><span>trei propuneri făcute pentru firma ta, din care alegi una</span></li>
       <li><b>Raportul lunar</b><span>cu poziția ta în Google pe căutările tale</span></li>
-      <li><b>Serile tale</b><span>în care nu mai scrii postări după program</span></li>
+      <li><b>Timpul tău</b><span>orele pe care acum le pierzi făcând aceleași lucruri, săptămână de săptămână</span></li>
     </ul>
     <p class="nota">Lista e pentru Presence, primul abonament. Growth adaugă reclame și mai multe postări.</p>
     <div class="g3" id="g-munca" role="img" aria-label="Ce se adună în primele trei luni. Luna 1: 12 postări publicate, 4 postări pe fișa Google, un raport. Luna 2: 24 postări publicate, 8 postări pe fișa Google, 2 rapoarte. Luna 3: 36 postări publicate, 12 postări pe fișa Google, 3 rapoarte">
@@ -312,13 +352,13 @@
       </ul>
     </div>
     <p class="nota">E munca pe care o primești cu Presence, adunată. Nu e o promisiune de cifre: rezultatele se măsoară pe firma ta.</p>
-    <div class="garantie"><p class="tip">Și dacă nu iese?</p><p>90 de zile cu rezultate sau banii înapoi, cu pragul scris în contract.</p></div>
+    <div class="garantie" id="garantie"><p class="tip">Și dacă nu iese?</p><p>90 de zile cu rezultate sau banii înapoi, cu pragul scris în contract.</p></div>
   </section>
 
-  <div class="aminte">
+  <div class="aminte" data-semn="r">
     <p class="tip">Ține minte</p>
-    <p class="titlu" id="aminte-reducere">Pe lista SISTEM ai reducere la abonamentul lunar. Intrarea pe listă nu te costă nimic.</p>
-    <p class="urm">Mai jos: cine e în spate și de unde aș porni la tine.</p>
+    <p class="titlu"><span id="aminte-reducere" data-reducere="Pe lista SISTEM ai {p} % reducere la abonamentul lunar, pentru comenzile făcute până pe {zi}. Intrarea pe listă nu te costă nimic.">Pe lista SISTEM ai reducere la abonamentul lunar. Intrarea pe listă nu te costă nimic.</span></p>
+    <p class="urm">Mai jos: cine e în spate și ce pachet aș lua în locul tău.</p>
     <a class="leg" href="#lista">Sau sari direct la listă →</a>
   </div>
 
@@ -334,8 +374,14 @@
     </ul>
   </section>
 
+  <div class="aminte" data-semn="g">
+    <p class="tip">Și dacă nu iese?</p>
+    <p class="titlu">Ai 90 de zile cu rezultate sau banii înapoi, cu pragul scris în contract.</p>
+    <p class="urm">Mai jos te întreb dacă ai site și îți spun ce pachet aș lua în locul tău.</p>
+  </div>
+
   <section id="pachet">
-    <p class="ochi">6 · De unde aș porni la tine</p>
+    <p class="ochi">6 · Ce pachet iei</p>
     <h2>Ai deja un site?</h2>
     <p class="d" id="pachet-text">Alege una și îți spun de unde aș porni eu, la firma ta.</p>
     <div class="alege">
@@ -355,6 +401,7 @@
       <p class="usor" data-daca="prezenta" hidden>Din luna a 4-a, Presence continuă cu <span data-pret="prezenta"></span> pe lună.</p>
     </div>
     <p class="nota">Abonamentele au minimum 3 luni.</p>
+    <p class="semn"><b>Ține minte</b><span data-reducere="Prețurile de aici sunt întregi. Pe lista SISTEM ai {p} % reducere la abonamentul lunar, pentru comenzile făcute până pe {zi}.">Prețurile de aici sunt întregi. Pe lista SISTEM ai reducere la abonamentul lunar.</span></p>
     <a class="leg" href="/oferta">Vezi toate pachetele și prețurile →</a>
   </section>
 
@@ -370,8 +417,9 @@
         <li><div><h3>Apeși butonul de mai jos.</h3><p>Se deschide formularul listei SISTEM.</p></div></li>
         <li><div><h3>Completezi formularul.</h3><p>Numele, emailul, firma, orașul și ce te încurcă acum la prezența online. Nu plătești nimic.</p></div></li>
         <li><div><h3>Îți verifici emailul.</h3><p>În câteva minute primești linkul tău, cu prețurile tale de pe listă. Dacă nu-l vezi, uită-te și în Promoții sau Spam.</p></div></li>
-        <li><div><h3>Alegi pachetul din link.</h3><p>Dacă vrei să lămurim ceva înainte, îmi scrii pe WhatsApp.</p></div></li>
+        <li><div><h3>Alegi pachetul din link.</h3><p>Cel pe care ți l-am spus mai sus: Launch dacă n-ai site, Growth sau Presence dacă ai. Dacă vrei să lămurim ceva înainte, îmi scrii pe WhatsApp.</p></div></li>
       </ol>
+      <p class="semn"><b>Și dacă nu iese?</b>90 de zile cu rezultate sau banii înapoi, cu pragul scris în contract.</p>
       <a class="btn" data-lista href="https://tally.so/r/bZ9qe6?sursa=site">Intră pe lista SISTEM<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
     </div>
   </section>
@@ -398,7 +446,7 @@
 <script>
 (function () {
   'use strict';
-  var TXT = {"lunar":"{p} % reducere la abonamentul lunar, cât timp rămâne activ","adus":"{p} % dacă aduci și tu un client","pana":"Pentru comenzile făcute până pe {zi}.","fondator":"Primii {locuri} care plătesc Fundația, pachetul de pornire de 500 de lei, devin Fondatori: {luni} luni la preț de fondator, cu {prezenta} % reducere la Presence și {crestere} % la Growth.","pretEt":["prețul întreg","pe lista SISTEM","ca Fondator"],"pretNota":"La Growth, reducerea de Fondator e de {p} %.","pretTitlu":"Cât plătești la Presence","aminte":"Pe lista SISTEM ai {p} % reducere la abonamentul lunar, pentru comenzile făcute până pe {zi}. Intrarea pe listă nu te costă nimic."};
+  var TXT = {"lunar":"{p} % reducere la abonamentul lunar, cât timp rămâne activ","adus":"{p} % dacă aduci și tu un client","pana":"Pentru comenzile făcute până pe {zi}.","fondator":"Primii {locuri} care plătesc Fundația, pachetul de pornire de 500 de lei, devin Fondatori: {luni} luni la preț de fondator, cu {prezenta} % reducere la Presence și {crestere} % la Growth.","pretEt":["prețul întreg","pe lista SISTEM","ca Fondator"],"pretNota":"La Growth, reducerea de Fondator e de {p} %.","pretTitlu":"Cât plătești la Presence"};
   var N = 6;
   var CUL = [["#FF5A5D","#E0161A","#8E0D10"],["#FFFFFF","#CFCFCF","#8F8F8F"],["#6A6A6A","#454545","#2B2B2B"]];
   var prisme = function prisme(elem, opt) {
@@ -460,6 +508,8 @@
   // graficele pornesc când ajung în ecran
   var vazut = function (el) { if (!el) return; if (!('IntersectionObserver' in window) || incet) { el.classList.add('vazut'); return; } var o = new IntersectionObserver(function (v) { if (v[0].isIntersecting) { el.classList.add('vazut'); o.disconnect(); } }, { threshold: 0.25 }); o.observe(el); };
   vazut($('#g-munca'));
+  // semnele dintre secțiuni: marginea roșie se aprinde când cardul ajunge în ecran (textul se vede oricum)
+  document.querySelectorAll('.aminte').forEach(vazut);
 
   // „Ai deja un site?”: răspunsul alege pachetul de pornire, după aceeași regulă ca în Mostră
   var butoane = document.querySelectorAll('.alege button');
@@ -481,7 +531,7 @@
   fetch('/api/salut').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d) return;
     var pr = d.preturi || {};
-    document.querySelectorAll('[data-pret]').forEach(function (e) { var k = e.getAttribute('data-pret'); if (pr[k] > 0) { e.textContent = lei(pr[k]); var p = e.closest('.pret'); if (p) p.hidden = false; } });
+    document.querySelectorAll('[data-pret]').forEach(function (e) { var k = e.getAttribute('data-pret'); if (pr[k] > 0) { e.textContent = lei(pr[k]); var p = e.closest('.pret, .cat'); if (p) p.hidden = false; } });
     document.querySelectorAll('[data-daca]').forEach(function (e) { if (pr[e.getAttribute('data-daca')] > 0) e.hidden = false; });
     var ul = $('#oferta'), o = d.oferte || {}, li = function (t) { var x = document.createElement('li'); x.textContent = t; ul.appendChild(x); };
     var nr = function (x) { x = Number(x); return x > 0 && x < 100 ? x : null; };
@@ -494,8 +544,8 @@
       if (zi) li(pune(TXT.pana, { zi: zi }));
     }
     if (ul && o.fondator) li(pune(TXT.fondator, o.fondator));
-    // amintirea de la mijlocul paginii: cu procentul și data, doar când oferta le are pe amândouă
-    var am = $('#aminte-reducere'); if (am && pl && zi) am.textContent = pune(TXT.aminte, { p: pl, zi: zi });
+    // „Ține minte”, peste tot pe pagină: cu procentul și data, doar când oferta le are pe amândouă
+    if (pl && zi) document.querySelectorAll('[data-reducere]').forEach(function (e) { e.textContent = pune(e.getAttribute('data-reducere'), { p: pl, zi: zi }); });
     // graficul prețului: întreg, pe listă, ca Fondator. Doar procentele ofertei (numere), nimic calculat în lei.
     var gp = $('#g-pret'), loc = $('#g-pret-svg');
     if (gp && loc && pl && pf) {
