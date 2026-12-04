@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AleSystem Design · Tu îți vezi de clienți</title>
+<meta name="description" content="AleSystem Design e sistemul cu care îți țin firma la vedere: site, postări, fișa Google și reclame, lucrate în fiecare zi.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="AleSystem Design · Tu îți vezi de clienți">
+<meta property="og:description" content="AleSystem Design e sistemul cu care îți țin firma la vedere: site, postări, fișa Google și reclame, lucrate în fiecare zi.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap">
+<style>
+  /* alb, negru, roșu, ca pe /materiale: --r e roșul pentru text pe negru, --rb fundalul butoanelor (text alb lizibil) */
+  :root { --bg:#0A0A0A; --s:#141414; --s2:#1A1A1A; --b:#262626; --r:#FF2A2E; --rb:#E0161A; --rb2:#F21E22; --t:#FFFFFF; --d:#A3A3A3; --f:#8A8A8A; --foaie: min(31vw, 122px); }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  body { margin: 0; background: var(--bg); color: var(--t); font-family: Inter, -apple-system, 'Segoe UI', Arial, sans-serif; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) 16px 120px; position: relative; isolation: isolate; }
+  .wrap::before { content: ""; position: absolute; top: -90px; right: -70px; width: min(420px, 95vw); height: min(420px, 95vw); z-index: -1; pointer-events: none; background: radial-gradient(circle, rgba(255,42,46,.18), transparent 65%); animation: plutire 10s ease-in-out infinite alternate; }
+  @keyframes plutire { from { transform: translate(0,0); } to { transform: translate(-36px, 28px); } }
+  .sus { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .marca { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -.01em; }
+  .marca svg { width: 28px; height: 28px; flex: none; }
+  .sus a { font-size: 13px; font-weight: 700; color: var(--d); text-decoration: none; padding: 12px 0 12px 12px; }
+  .ochi { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--r); margin: 0 0 12px; }
+  .salut { margin: 40px 0 10px; font-size: 15px; font-weight: 700; color: var(--d); }
+  h1 { font-size: clamp(36px, 9.4vw, 60px); line-height: 1.03; letter-spacing: -.03em; font-weight: 800; margin: 0 0 14px; }
+  h1 em, h2 em { font-style: normal; color: var(--r); }
+  .linie { width: 72px; height: 2px; background: var(--r); margin: 0 0 18px; transform-origin: left; animation: creste .9s .2s ease both; }
+  @keyframes creste { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .lead { font-size: clamp(17px, 2.4vw, 19px); color: var(--d); margin: 0 0 24px; max-width: 580px; }
+  h2 { font-size: clamp(27px, 6.4vw, 40px); line-height: 1.08; letter-spacing: -.025em; font-weight: 800; margin: 0 0 16px; }
+  h3 { font-size: 18px; line-height: 1.25; margin: 0 0 6px; font-weight: 700; }
+  p { margin: 0 0 12px; }
+  .d { color: var(--d); }
+  .mare { font-size: clamp(17px, 2.3vw, 19px); }
+  section { margin: 84px 0 0; scroll-margin-top: 20px; }
+  .rand { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 14px 22px; border-radius: 14px; border: 1.5px solid var(--rb); background: var(--rb); color: #fff; font: inherit; font-weight: 700; font-size: 16px; text-decoration: none; cursor: pointer; transition: background .2s ease, transform .2s ease, border-color .2s ease; }
+  .btn:hover { background: var(--rb2); transform: translateY(-1px); }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn.gol { background: transparent; border-color: var(--b); color: var(--t); }
+  .btn.gol:hover { border-color: rgba(255,42,46,.6); background: transparent; }
+  .btn:focus-visible, .sus a:focus-visible, .alege button:focus-visible, .ecran:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .card { background: var(--s); border: 1px solid var(--b); border-radius: 18px; padding: 18px; }
+  .tip { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--r); margin: 0 0 6px; }
+  /* clipul: primul lucru de pe pagină, după titlu. Ascuns până știm că există */
+  .clip { display: none; margin: 4px 0 26px; }
+  .clip.are { display: block; }
+  .clip .ecran { position: relative; display: block; width: min(64vw, 260px); aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #000; border: 1px solid #3a3a3a; box-shadow: 0 30px 60px -30px rgba(255,42,46,.5); cursor: pointer; padding: 0; color: #fff; font: inherit; }
+  .clip video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+  .clip .peste { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.6)); pointer-events: none; text-align: center; padding: 18px; }
+  .clip .rotund { width: 64px; height: 64px; border-radius: 50%; background: var(--rb); display: grid; place-items: center; animation: puls 2s infinite; }
+  @keyframes puls { 0% { box-shadow: 0 0 0 0 rgba(255,42,46,.55); } 100% { box-shadow: 0 0 0 18px rgba(255,42,46,0); } }
+  .clip .rotund svg { width: 24px; height: 24px; fill: #fff; margin-left: 4px; }
+  .clip .peste b { font-size: 15px; }
+  .clip.pornit .peste { display: none; }
+  .clip .nu { display: none; color: var(--d); margin: 0; }
+  .clip.stricat .ecran { display: none; }
+  .clip.stricat .nu { display: block; }
+  /* pașii */
+  .pasi { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 14px; counter-reset: pas; }
+  .pasi li { counter-increment: pas; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; }
+  .pasi li::before { content: counter(pas); width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--r); color: var(--r); display: grid; place-items: center; font-weight: 800; font-size: 17px; }
+  .pasi p { margin: 0; color: var(--d); }
+  /* capturile din aplicație: mici, una peste alta, pe măsură ce derulezi */
+  /* foile care încă n-au venit stau puțin în afara paginii: marginea le taie, ca pagina să nu se lățească */
+  .stiva { margin: 26px -16px 0; padding: 0 16px; overflow-x: clip; }
+  .scena { position: relative; height: calc(var(--foaie) * 866 / 400 + 48px); }
+  .foaie { position: absolute; top: calc(var(--i) * 8px); left: calc(var(--i) * (100% - var(--foaie)) / 5); width: var(--foaie); margin: 0; z-index: calc(var(--i) + 1); border-radius: 14px; border: 1px solid #3a3a3a; background: #000; padding: 4px; box-shadow: -14px 18px 34px -18px rgba(0,0,0,.9), 0 16px 34px -24px rgba(255,42,46,.5); transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .5s ease, filter .5s ease; }
+  .foaie img { display: block; width: 100%; height: auto; aspect-ratio: 400 / 866; border-radius: 10px; background: #F3F1EC; }
+  .legende { margin: 16px 0 0; min-height: 100px; }
+  .legende p { margin: 0 0 10px; color: var(--d); font-size: 15px; }
+  .legende b { display: block; color: var(--t); font-size: 16px; }
+  /* cu scriptul pornit, secțiunea e înaltă, scena stă lipită, iar foile vin pe rând */
+  .js .stiva { height: 358vh; }
+  .js .lipit { position: sticky; top: 14px; }
+  .js .foaie { opacity: 0; transform: translate(34px, 22px) rotate(3deg); }
+  .js .legende p { display: none; }
+  .puncte { display: none; gap: 6px; margin: 4px 0 0; }
+  .js .puncte { display: flex; }
+  .puncte i { width: 18px; height: 3px; border-radius: 2px; background: var(--b); transition: background .3s ease; }
+  .js .stiva[data-pas="1"] .foaie:nth-child(-n+1) { opacity: 1; transform: none; }
+  .js .stiva[data-pas="1"] .legende p:nth-child(1) { display: block; animation: apare .4s ease both; }
+  .js .stiva[data-pas="1"] .puncte i:nth-child(-n+1) { background: var(--r); }
+  .js .stiva[data-pas="2"] .foaie:nth-child(-n+2) { opacity: 1; transform: none; }
+  .js .stiva[data-pas="2"] .foaie:nth-child(-n+1) { filter: brightness(.5); }
+  .js .stiva[data-pas="2"] .legende p:nth-child(2) { display: block; animation: apare .4s ease both; }
+  .js .stiva[data-pas="2"] .puncte i:nth-child(-n+2) { background: var(--r); }
+  .js .stiva[data-pas="3"] .foaie:nth-child(-n+3) { opacity: 1; transform: none; }
+  .js .stiva[data-pas="3"] .foaie:nth-child(-n+2) { filter: brightness(.5); }
+  .js .stiva[data-pas="3"] .legende p:nth-child(3) { display: block; animation: apare .4s ease both; }
+  .js .stiva[data-pas="3"] .puncte i:nth-child(-n+3) { background: var(--r); }
+  .js .stiva[data-pas="4"] .foaie:nth-child(-n+4) { opacity: 1; transform: none; }
+  .js .stiva[data-pas="4"] .foaie:nth-child(-n+3) { filter: brightness(.5); }
+  .js .stiva[data-pas="4"] .legende p:nth-child(4) { display: block; animation: apare .4s ease both; }
+  .js .stiva[data-pas="4"] .puncte i:nth-child(-n+4) { background: var(--r); }
+  .js .stiva[data-pas="5"] .foaie:nth-child(-n+5) { opacity: 1; transform: none; }
+  .js .stiva[data-pas="5"] .foaie:nth-child(-n+4) { filter: brightness(.5); }
+  .js .stiva[data-pas="5"] .legende p:nth-child(5) { display: block; animation: apare .4s ease both; }
+  .js .stiva[data-pas="5"] .puncte i:nth-child(-n+5) { background: var(--r); }
+  .js .stiva[data-pas="6"] .foaie:nth-child(-n+6) { opacity: 1; transform: none; }
+  .js .stiva[data-pas="6"] .foaie:nth-child(-n+5) { filter: brightness(.5); }
+  .js .stiva[data-pas="6"] .legende p:nth-child(6) { display: block; animation: apare .4s ease both; }
+  .js .stiva[data-pas="6"] .puncte i:nth-child(-n+6) { background: var(--r); }
+  /* firul paginii: bara de citit sus și amintirile dintre secțiuni */
+  .citit { display: none; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 6; pointer-events: none; background: rgba(255,255,255,.06); }
+  .js .citit { display: block; }
+  .citit i { display: block; height: 100%; background: var(--r); transform-origin: left; transform: scaleX(0); }
+  .aminte { margin: 64px 0 0; background: var(--s); border: 1px solid var(--b); border-left: 3px solid var(--r); border-radius: 14px; padding: 18px 18px 8px; }
+  .aminte .titlu { font-size: clamp(19px, 4.6vw, 23px); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; margin: 0 0 10px; }
+  .aminte ul { margin: 0 0 14px; padding: 0 0 0 20px; }
+  .aminte li { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
+  .aminte li::marker { color: var(--r); }
+  .aminte .urm { color: var(--d); font-size: 15px; margin: 0 0 10px; }
+  .aminte .leg { margin: 0; }
+  .lista .acum { margin: 26px 0 0; font-size: 20px; }
+  .lista .pasi { margin-top: 14px; }
+  /* ce primești */
+  .pleci { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
+  .pleci li { background: var(--s); border: 1px solid var(--b); border-radius: 14px; padding: 14px 16px; }
+  .pleci b { display: block; font-size: 16px; }
+  .pleci span { color: var(--d); font-size: 15px; }
+  .nota { color: var(--f); font-size: 14px; margin: 14px 0 0; }
+  /* graficele în trei dimensiuni */
+  .g3 { margin: 30px 0 0; background: radial-gradient(120% 90% at 50% 100%, #1a0c0c, var(--s) 60%); border: 1px solid var(--b); border-radius: 20px; padding: 18px 12px 14px; }
+  .g3 h3 { margin: 0 6px 4px; }
+  .g3 svg { display: block; width: 100%; height: auto; max-height: 340px; overflow: visible; }
+  .g3 .nr { font: 800 11px Inter, Arial, sans-serif; fill: #fff; }
+  .g3 .et { font: 700 9.5px Inter, Arial, sans-serif; fill: #A3A3A3; letter-spacing: .04em; }
+  .js .g3 .pr { opacity: 0; }
+  .js .g3.vazut .pr { animation: urca .7s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes urca { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+  .leg3 { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 6px 0; padding: 0; list-style: none; font-size: 13px; color: var(--d); }
+  .leg3 li { display: inline-flex; align-items: center; gap: 7px; }
+  .leg3 i { width: 11px; height: 11px; border-radius: 3px; background: var(--c); }
+  .garantie { margin: 26px 0 0; border: 1px solid rgba(255,42,46,.4); border-radius: 18px; padding: 18px; background: rgba(255,42,46,.06); }
+  .garantie p:last-child { margin: 0; font-weight: 800; font-size: clamp(19px, 4.6vw, 24px); line-height: 1.2; letter-spacing: -.01em; }
+  /* cine e în spate */
+  .motive { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 12px; }
+  .motive li { border-left: 2px solid var(--r); padding: 2px 0 2px 14px; }
+  .motive b { display: block; font-size: 17px; }
+  .motive span { color: var(--d); font-size: 15px; }
+  /* pachetul */
+  .alege { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 0; }
+  .alege button { min-height: 52px; border-radius: 14px; border: 1.5px solid var(--b); background: var(--s); color: var(--t); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+  .alege button[aria-pressed="true"] { border-color: var(--r); background: rgba(255,42,46,.12); }
+  .raspuns { display: none; margin: 14px 0 0; }
+  .raspuns.vad { display: block; animation: apare .35s ease both; }
+  @keyframes apare { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .raspuns .nume { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
+  .pret { color: var(--r); font-weight: 700; margin: 2px 0 10px; }
+  .usor { color: var(--d); font-size: 15px; margin: 10px 0 0; }
+  .leg { display: inline-block; margin: 6px 0 0; padding: 12px 0; color: var(--t); font-weight: 700; }
+  /* lista */
+  .lista { background: linear-gradient(160deg, #1b0d0d, var(--s) 55%); border: 1px solid rgba(255,42,46,.35); border-radius: 20px; padding: 22px 18px; }
+  .lista ul.of { margin: 14px 0 6px; padding: 0 0 0 20px; color: var(--d); }
+  .lista ul.of li { margin: 0 0 8px; }
+  .lista ul.of li::marker { color: var(--r); }
+  .lista ul.of:empty { display: none; }
+  .lista .g3 { display: none; background: rgba(0,0,0,.35); margin: 16px 0 0; }
+  .lista .g3.are { display: block; }
+  .lista .g3 svg { max-height: 240px; }
+  .lista .btn { width: 100%; margin: 20px 0 0; }
+  /* contact */
+  .date { margin: 18px 0 0; color: var(--d); font-size: 15px; }
+  .date b { color: var(--t); font-weight: 700; }
+  .jos { margin-top: 56px; padding-top: 6px; border-top: 1px solid var(--b); color: var(--f); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+  .jos a { color: var(--d); display: inline-block; padding: 12px 0; }
+  /* bara de jos, pe telefon */
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); background: rgba(10,10,10,.92); backdrop-filter: blur(10px); border-top: 1px solid var(--b); }
+  .bar .btn { min-height: 48px; padding: 10px 16px; font-size: 15px; }
+  @media (min-width: 720px) {
+    :root { --foaie: 148px; }
+    .wrap { padding: 40px 24px 96px; }
+    .bar { display: none; }
+    .card { padding: 22px; }
+    .erou.cu-clip { display: grid; grid-template-columns: minmax(0, 1fr) 280px; column-gap: 36px; align-items: start; }
+    .erou.cu-clip > * { grid-column: 1; }
+    .erou.cu-clip .clip { grid-column: 2; grid-row: 1 / span 6; margin: 40px 0 0; }
+    .clip .ecran { width: 280px; }
+    .erou.cu-clip h1 { font-size: 46px; }
+    .stiva { margin: 26px 0 0; padding: 0; }
+    .pleci { grid-template-columns: 1fr 1fr; }
+    .motive { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .stiva .lipit { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+    .lista { padding: 28px; }
+    .lista .btn { width: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .wrap::before, .linie, .raspuns.vad, .clip .rotund { animation: none; }
+    .btn, .alege button, .foaie { transition: none; }
+    .js .stiva { height: auto; }
+    .js .lipit { position: static; }
+    .js .foaie { opacity: 1; transform: none; filter: none !important; }
+    .js .legende p { display: block !important; animation: none !important; }
+    .js .puncte { display: none; }
+    .js .g3 .pr { opacity: 1; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="citit" aria-hidden="true"><i id="citit"></i></div>
+<main class="wrap">
+  <div class="sus">
+    <span class="marca"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="28" cy="28" r="20"/><circle cx="28" cy="28" r="5" fill="currentColor" stroke="none"/><circle cx="42.1" cy="13.9" r="6" fill="#ff2a2e" stroke="none"/></svg>AleSystem Design</span>
+    <a href="tel:+40755367084" aria-label="Telefon 0755 367 084">0755 367 084</a>
+  </div>
+
+  <div class="erou" id="erou">
+    <p class="salut">Salut. Mă bucur că ai ajuns până aici.</p>
+    <h1>Tu îți vezi de clienți. De rest <em>mă ocup eu.</em></h1>
+    <div class="linie" aria-hidden="true"></div>
+    <div class="clip" id="clip">
+      <p class="tip">Întâi clipul</p>
+      <button type="button" class="ecran" id="ecran" aria-label="Pornește clipul, cu sunet">
+        <video id="video" playsinline preload="none"></video>
+        <span class="peste" aria-hidden="true"><span class="rotund"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span><b>Pornește clipul, cu sunet</b></span>
+      </button>
+      <p class="nu">Clipul nu pornește pe telefonul ăsta. Tot ce spun în el e scris mai jos.</p>
+    </div>
+    <p class="lead">Sunt Alexandru Pavăl. Îți țin firma la vedere în fiecare zi: scriu și public postările, țin la zi fișa Google și îți fac sau îți îngrijesc site-ul. Tu nu mai scrii nimic seara, după program. Rămâi două minute: îți arăt cum arată, apoi îți spun pas cu pas ce ai de făcut.</p>
+    <div class="rand">
+      <a class="btn" data-lista href="https://tally.so/r/bZ9qe6?sursa=site">Intră pe lista SISTEM<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      <a class="btn gol" href="#produs">Vezi ce face</a>
+    </div>
+  </div>
+
+  <section id="dece">
+    <p class="ochi">1 · De ce contează</p>
+    <h2>Clienții nu aleg cel mai bun. Aleg pe cine <em>văd primul.</em></h2>
+    <p class="d mare">Tu lucrezi bine și ai oameni care revin de ani de zile. Cine te caută azi pe telefon nu știe asta. Vede întâi firmele cu postări de ieri, cu fișa Google la zi și cu un site care se deschide repede.</p>
+    <p class="d mare">Asta se poate repara. Și nu trebuie s-o faci tu, seara, după program.</p>
+  </section>
+
+  <section id="produs">
+    <p class="ochi">2 · Ce face</p>
+    <h2>AleSystem Design lucrează pentru firma ta <em>în fiecare zi.</em></h2>
+    <p class="d mare">Am construit un sistem care face, pe rând, ce ar face o echipă de marketing: scrie postările, le publică la ora lor, ține la zi fișa Google și îți pregătește raportul.</p>
+    <p class="d mare">Eu verific tot ce iese. Iar tu vezi fiecare lucru într-un singur loc, de pe telefon.</p>
+    <div class="stiva" id="stiva" data-pas="1">
+      <div class="lipit">
+        <div class="scena">
+          <figure class="foaie" style="--i:0"><img src="/salut/ecran-1.jpg" width="400" height="866" loading="lazy" decoding="async" alt="Captură din aplicație: Spațiul tău. Ce te așteaptă pe tine, ce e în lucru și ce s-a publicat luna asta."></figure>
+          <figure class="foaie" style="--i:1"><img src="/salut/ecran-2.jpg" width="400" height="866" loading="lazy" decoding="async" alt="Captură din aplicație: Logoul. Dacă îți trebuie unul, îl vezi aici în toate variantele: pe alb, pe negru, pe culoare și pe cartea de vizită."></figure>
+          <figure class="foaie" style="--i:2"><img src="/salut/ecran-3.jpg" width="400" height="866" loading="lazy" decoding="async" alt="Captură din aplicație: Calendarul. Fiecare postare, cu ziua și ora la care pleacă."></figure>
+          <figure class="foaie" style="--i:3"><img src="/salut/ecran-4.jpg" width="400" height="866" loading="lazy" decoding="async" alt="Captură din aplicație: Fișierele tale. Logoul, gata de descărcat. Dedesubt, rândul care contează: „Nu am nevoie de nimic de la tine acum.”"></figure>
+          <figure class="foaie" style="--i:4"><img src="/salut/ecran-5.jpg" width="400" height="866" loading="lazy" decoding="async" alt="Captură din aplicație: Rapoarte și conturi. Raportul vine aici, lună de lună. Facebook și Instagram le legi o singură dată, fără să-mi dai vreo parolă."></figure>
+          <figure class="foaie" style="--i:5"><img src="/salut/ecran-6.jpg" width="400" height="866" loading="lazy" decoding="async" alt="Captură din aplicație: Mesaje. Îmi scrii direct din spațiul tău. Mesajul ajunge la mine și îți răspund în aceeași zi lucrătoare."></figure>
+        </div>
+        <div>
+          <h3>Asta vezi tu, ca client.</h3>
+          <div class="legende">
+            <p><b>Spațiul tău</b>Ce te așteaptă pe tine, ce e în lucru și ce s-a publicat luna asta.</p>
+            <p><b>Logoul</b>Dacă îți trebuie unul, îl vezi aici în toate variantele: pe alb, pe negru, pe culoare și pe cartea de vizită.</p>
+            <p><b>Calendarul</b>Fiecare postare, cu ziua și ora la care pleacă.</p>
+            <p><b>Fișierele tale</b>Logoul, gata de descărcat. Dedesubt, rândul care contează: „Nu am nevoie de nimic de la tine acum.”</p>
+            <p><b>Rapoarte și conturi</b>Raportul vine aici, lună de lună. Facebook și Instagram le legi o singură dată, fără să-mi dai vreo parolă.</p>
+            <p><b>Mesaje</b>Îmi scrii direct din spațiul tău. Mesajul ajunge la mine și îți răspund în aceeași zi lucrătoare.</p>
+          </div>
+          <div class="puncte" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="nota">Capturile sunt din spațiul firmei mele: AleSystem Design e primul client al propriului sistem. Datele contractului sunt ascunse.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="aminte">
+    <p class="tip">Pe scurt</p>
+    <p class="titlu">Fac asta pentru trei lucruri:</p>
+    <ul>
+      <li>Să fii la vedere când cineva caută ce vinzi.</li>
+      <li>Să arăți pe internet la fel de bine cum lucrezi.</li>
+      <li>Să-ți rămână serile pentru tine.</li>
+    </ul>
+    <p class="urm">Mai jos: cum începem, în trei pași.</p>
+  </div>
+
+  <section id="cum">
+    <p class="ochi">3 · Cum începem</p>
+    <h2>Îmi spui o dată despre firmă. Restul e <em>treaba mea.</em></h2>
+    <ol class="pasi">
+      <li><div><h3>Îmi spui despre firmă.</h3><p>Completezi o singură dată pagina de pornire: ce vinzi, cui și cu ce poze. De acolo plec.</p></div></li>
+      <li><div><h3>Lucrez eu.</h3><p>Scriu și public postările, țin la zi fișa Google și îți fac site-ul sau îl îngrijesc pe cel pe care îl ai. Nu aștept un „da” de la tine la fiecare postare.</p></div></li>
+      <li><div><h3>Vezi tot, într-un singur loc.</h3><p>Ai spațiul tău, cu ce e în lucru și cu ce apare, pe zile. La o lună de la pornire primești primul raport.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="pleci">
+    <p class="ochi">4 · Ce primești</p>
+    <h2>Lucruri pe care le poți <em>număra.</em></h2>
+    <ul class="pleci">
+      <li><b>12 postări pe lună</b><span>pe două rețele, scrise din ce îmi spui despre firmă</span></li>
+      <li><b>Fișa Google, la zi</b><span>cu program, poze și postări</span></li>
+      <li><b>Site-ul, îngrijit</b><span>găzduit la mine și ținut la zi</span></li>
+      <li><b>Un logo, dacă îți trebuie</b><span>trei propuneri făcute pentru firma ta, din care alegi una</span></li>
+      <li><b>Raportul lunar</b><span>cu poziția ta în Google pe căutările tale</span></li>
+      <li><b>Serile tale</b><span>în care nu mai scrii postări după program</span></li>
+    </ul>
+    <p class="nota">Lista e pentru Presence, primul abonament. Growth adaugă reclame și mai multe postări.</p>
+    <div class="g3" id="g-munca" role="img" aria-label="Ce se adună în primele trei luni. Luna 1: 12 postări publicate, 4 postări pe fișa Google, un raport. Luna 2: 24 postări publicate, 8 postări pe fișa Google, 2 rapoarte. Luna 3: 36 postări publicate, 12 postări pe fișa Google, 3 rapoarte">
+      <h3>Ce se adună în primele trei luni</h3>
+      <svg viewBox="-134 -100 245 211" aria-hidden="true" focusable="false"><polygon points="0.0,-7.2 105.1,45.4 12.0,91.9 -93.1,39.4" fill="rgba(255,255,255,.04)"/><g class="pr" style="animation-delay:0.00s"><polygon points="-18.7,9.4 0.0,18.7 0.0,-19.7 -18.7,-29.0" fill="#E0161A"/><polygon points="18.7,9.4 0.0,18.7 0.0,-19.7 18.7,-29.0" fill="#8E0D10"/><polygon points="0.0,-38.4 18.7,-29.0 0.0,-19.7 -18.7,-29.0" fill="#FF5A5D"/><text x="0.0" y="-38.0" text-anchor="middle" class="nr">12</text></g><g class="pr" style="animation-delay:0.07s"><polygon points="-48.7,24.4 -30.0,33.7 -30.0,20.9 -48.7,11.6" fill="#CFCFCF"/><polygon points="-11.3,24.4 -30.0,33.7 -30.0,20.9 -11.3,11.6" fill="#8F8F8F"/><polygon points="-30.0,2.2 -11.3,11.6 -30.0,20.9 -48.7,11.6" fill="#FFFFFF"/><text x="-30.0" y="2.6" text-anchor="middle" class="nr">4</text></g><g class="pr" style="animation-delay:0.14s"><polygon points="17.3,27.4 36.0,36.7 36.0,-40.1 17.3,-49.4" fill="#E0161A"/><polygon points="54.7,27.4 36.0,36.7 36.0,-40.1 54.7,-49.4" fill="#8E0D10"/><polygon points="36.0,-58.8 54.7,-49.4 36.0,-40.1 17.3,-49.4" fill="#FF5A5D"/><text x="36.0" y="-58.4" text-anchor="middle" class="nr">24</text></g><g class="pr" style="animation-delay:0.21s"><polygon points="-78.7,39.4 -60.0,48.7 -60.0,45.5 -78.7,36.2" fill="#454545"/><polygon points="-41.3,39.4 -60.0,48.7 -60.0,45.5 -41.3,36.2" fill="#2B2B2B"/><polygon points="-60.0,26.8 -41.3,36.2 -60.0,45.5 -78.7,36.2" fill="#6A6A6A"/><text x="-60.0" y="27.2" text-anchor="middle" class="nr">1</text></g><g class="pr" style="animation-delay:0.28s"><polygon points="-12.7,42.4 6.0,51.7 6.0,26.1 -12.7,16.8" fill="#CFCFCF"/><polygon points="24.7,42.4 6.0,51.7 6.0,26.1 24.7,16.8" fill="#8F8F8F"/><polygon points="6.0,7.4 24.7,16.8 6.0,26.1 -12.7,16.8" fill="#FFFFFF"/><text x="6.0" y="7.8" text-anchor="middle" class="nr">8</text></g><g class="pr" style="animation-delay:0.35s"><polygon points="53.3,45.4 72.0,54.7 72.0,-60.5 53.3,-69.8" fill="#E0161A"/><polygon points="90.7,45.4 72.0,54.7 72.0,-60.5 90.7,-69.8" fill="#8E0D10"/><polygon points="72.0,-79.2 90.7,-69.8 72.0,-60.5 53.3,-69.8" fill="#FF5A5D"/><text x="72.0" y="-78.8" text-anchor="middle" class="nr">36</text></g><g class="pr" style="animation-delay:0.42s"><polygon points="-42.7,57.4 -24.0,66.7 -24.0,60.3 -42.7,51.0" fill="#454545"/><polygon points="-5.3,57.4 -24.0,66.7 -24.0,60.3 -5.3,51.0" fill="#2B2B2B"/><polygon points="-24.0,41.6 -5.3,51.0 -24.0,60.3 -42.7,51.0" fill="#6A6A6A"/><text x="-24.0" y="42.0" text-anchor="middle" class="nr">2</text></g><g class="pr" style="animation-delay:0.49s"><polygon points="23.3,60.4 42.0,69.7 42.0,31.3 23.3,22.0" fill="#CFCFCF"/><polygon points="60.7,60.4 42.0,69.7 42.0,31.3 60.7,22.0" fill="#8F8F8F"/><polygon points="42.0,12.6 60.7,22.0 42.0,31.3 23.3,22.0" fill="#FFFFFF"/><text x="42.0" y="13.0" text-anchor="middle" class="nr">12</text></g><g class="pr" style="animation-delay:0.56s"><polygon points="-6.7,75.4 12.0,84.7 12.0,75.1 -6.7,65.8" fill="#454545"/><polygon points="30.7,75.4 12.0,84.7 12.0,75.1 30.7,65.8" fill="#2B2B2B"/><polygon points="12.0,56.4 30.7,65.8 12.0,75.1 -6.7,65.8" fill="#6A6A6A"/><text x="12.0" y="56.8" text-anchor="middle" class="nr">3</text></g><text x="-89.8" y="63.2" text-anchor="middle" class="et">Luna 1</text><text x="-53.8" y="81.2" text-anchor="middle" class="et">Luna 2</text><text x="-17.8" y="99.2" text-anchor="middle" class="et">Luna 3</text></svg>
+      <ul class="leg3" aria-hidden="true">
+        <li><i style="--c:#E0161A"></i>postări publicate</li>
+        <li><i style="--c:#CFCFCF"></i>postări pe fișa Google</li>
+        <li><i style="--c:#454545"></i>rapoarte</li>
+      </ul>
+    </div>
+    <p class="nota">E munca pe care o primești cu Presence, adunată. Nu e o promisiune de cifre: rezultatele se măsoară pe firma ta.</p>
+    <div class="garantie"><p class="tip">Și dacă nu iese?</p><p>90 de zile cu rezultate sau banii înapoi, cu pragul scris în contract.</p></div>
+  </section>
+
+  <div class="aminte">
+    <p class="tip">Ține minte</p>
+    <p class="titlu" id="aminte-reducere">Pe lista SISTEM ai reducere la abonamentul lunar. Intrarea pe listă nu te costă nimic.</p>
+    <p class="urm">Mai jos: cine e în spate și de unde aș porni la tine.</p>
+    <a class="leg" href="#lista">Sau sari direct la listă →</a>
+  </div>
+
+  <section id="cine">
+    <p class="ochi">5 · Cine e în spate</p>
+    <h2>Nu am o agenție cu 40 de oameni. Am construit sistemul care face <em>munca lor.</em></h2>
+    <p class="d">Mă cheamă Alexandru Pavăl. Am deschis AleSign în 2024, din pasiunea pentru marketing. N-am studii în domeniu: am învățat făcând.</p>
+    <p class="d">În ultimele luni am construit AleSystem, sistemul cu care lucrez, și îl rulez în fiecare zi pe firma mea. Ce vezi pe pagina asta e făcut cu el.</p>
+    <ul class="motive">
+      <li><b>Cel mult opt firme deodată</b><span>Așa fiecare primește timp de lucru adevărat.</span></li>
+      <li><b>Vorbești direct cu mine</b><span>Mesajele tale ajung la mine, nu la un call center. Îți răspund în aceeași zi lucrătoare.</span></li>
+      <li><b>Prețurile sunt la vedere</b><span>Le vezi înainte să vorbim, fără costuri ascunse.</span></li>
+    </ul>
+  </section>
+
+  <section id="pachet">
+    <p class="ochi">6 · De unde aș porni la tine</p>
+    <h2>Ai deja un site?</h2>
+    <p class="d" id="pachet-text">Alege una și îți spun de unde aș porni eu, la firma ta.</p>
+    <div class="alege">
+      <button type="button" aria-pressed="false" aria-controls="r-da" data-r="r-da">Am site</button>
+      <button type="button" aria-pressed="false" aria-controls="r-nu" data-r="r-nu">N-am site</button>
+    </div>
+    <div class="card raspuns" id="r-da">
+      <p class="nume">Growth</p>
+      <p class="pret" hidden><span data-pret="crestere"></span> pe lună</p>
+      <p class="d">20 de postări pe lună pe trei rețele, o campanie de reclame care rulează tot timpul, cu landing page-ul ei, și răspunsurile la recenzii.</p>
+      <p class="usor" data-daca="prezenta" hidden>Dacă vrei să începi mai ușor: Presence, <span data-pret="prezenta"></span> pe lună.</p>
+    </div>
+    <div class="card raspuns" id="r-nu">
+      <p class="nume">Launch</p>
+      <p class="pret" hidden><span data-pret="lansare"></span>, o dată</p>
+      <p class="d">Un site nou și primele 3 luni de Presence. Site-ul e online în 10 zile lucrătoare.</p>
+      <p class="usor" data-daca="prezenta" hidden>Din luna a 4-a, Presence continuă cu <span data-pret="prezenta"></span> pe lună.</p>
+    </div>
+    <p class="nota">Abonamentele au minimum 3 luni.</p>
+    <a class="leg" href="/oferta">Vezi toate pachetele și prețurile →</a>
+  </section>
+
+  <section id="lista">
+    <div class="lista">
+      <p class="ochi">7 · Ultimul pas</p>
+      <h2>Intră pe lista SISTEM. <em>Nu te costă nimic.</em></h2>
+      <p class="d">E lista oamenilor cu care vorbesc întâi. Pe ea ai reducerile de mai jos.</p>
+      <ul class="of" id="oferta"></ul>
+      <div class="g3" id="g-pret" role="img"><h3>Cât plătești la Presence</h3><div id="g-pret-svg"></div><p class="nota" id="g-pret-nota" style="margin:6px 6px 0"></p></div>
+      <h3 class="acum">Ce faci acum, pas cu pas</h3>
+      <ol class="pasi">
+        <li><div><h3>Apeși butonul de mai jos.</h3><p>Se deschide formularul listei SISTEM.</p></div></li>
+        <li><div><h3>Completezi formularul.</h3><p>Numele, emailul, firma, orașul și ce te încurcă acum la prezența online. Nu plătești nimic.</p></div></li>
+        <li><div><h3>Îți verifici emailul.</h3><p>În câteva minute primești linkul tău, cu prețurile tale de pe listă. Dacă nu-l vezi, uită-te și în Promoții sau Spam.</p></div></li>
+        <li><div><h3>Alegi pachetul din link.</h3><p>Dacă vrei să lămurim ceva înainte, îmi scrii pe WhatsApp.</p></div></li>
+      </ol>
+      <a class="btn" data-lista href="https://tally.so/r/bZ9qe6?sursa=site">Intră pe lista SISTEM<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    </div>
+  </section>
+
+  <section id="contact">
+    <p class="ochi">Întrebări</p>
+    <h2>Vrei să lămurim ceva înainte? <em>Îmi scrii pe WhatsApp.</em></h2>
+    <p class="d">Spune-mi ce firmă ai și ce vrei să afli. Îți răspund în aceeași zi lucrătoare. Dacă preferi să vorbim la telefon, numărul e chiar aici.</p>
+    <div class="rand">
+      <a class="btn" href="https://wa.me/40755367084?text=Salut%2C%20Alexandru!%20Am%20v%C4%83zut%20pagina%20ta." rel="noopener">Scrie-mi pe WhatsApp</a>
+      <a class="btn gol" href="tel:+40755367084">Telefon · 0755 367 084</a>
+    </div>
+    <p class="date"><b>Bd. Pipera 1, București</b><br>Luni–vineri, 9–19 · sâmbătă, 10–18</p>
+  </section>
+
+  <div class="jos"><span>AleSystem Design · AleSign&amp;Co S.R.L.</span><a href="https://alesign.net" rel="noopener">alesign.net</a></div>
+</main>
+
+<div class="bar">
+  <a class="btn" data-lista href="https://tally.so/r/bZ9qe6?sursa=site">Intră pe lista SISTEM</a>
+  <a class="btn gol" href="https://wa.me/40755367084?text=Salut%2C%20Alexandru!%20Am%20v%C4%83zut%20pagina%20ta." rel="noopener">WhatsApp</a>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var TXT = {"lunar":"{p} % reducere la abonamentul lunar, cât timp rămâne activ","adus":"{p} % dacă aduci și tu un client","pana":"Pentru comenzile făcute până pe {zi}.","fondator":"Primii {locuri} care plătesc Fundația, pachetul de pornire de 500 de lei, devin Fondatori: {luni} luni la preț de fondator, cu {prezenta} % reducere la Presence și {crestere} % la Growth.","pretEt":["prețul întreg","pe lista SISTEM","ca Fondator"],"pretNota":"La Growth, reducerea de Fondator e de {p} %.","pretTitlu":"Cât plătești la Presence","aminte":"Pe lista SISTEM ai {p} % reducere la abonamentul lunar, pentru comenzile făcute până pe {zi}. Intrarea pe listă nu te costă nimic."};
+  var N = 6;
+  var CUL = [["#FF5A5D","#E0161A","#8E0D10"],["#FFFFFF","#CFCFCF","#8F8F8F"],["#6A6A6A","#454545","#2B2B2B"]];
+  var prisme = function prisme(elem, opt) {
+  var a = 24, b = 12, s = (opt && opt.s) || 0.78, k = (opt && opt.k) || 3.2, pct = [];
+  var P = function (x, z, h) { return [(x - z) * a, (x + z) * b - h * k]; };
+  var pol = function (pts, fill) { pct = pct.concat(pts); return '<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="' + fill + '"/>'; };
+  var corp = '', i, e;
+  var ord = elem.slice().sort(function (m, n) { return (m.x + m.z) - (n.x + n.z); });
+  var xm = 0, zm = 0; for (i = 0; i < elem.length; i++) { xm = Math.max(xm, elem[i].x + s); zm = Math.max(zm, elem[i].z + s); }
+  corp += pol([P(-0.3, -0.3, 0), P(xm + 0.3, -0.3, 0), P(xm + 0.3, zm + 0.3, 0), P(-0.3, zm + 0.3, 0)], 'rgba(255,255,255,.04)');
+  for (i = 0; i < ord.length; i++) {
+    e = ord[i];
+    var g = '<g class="pr" style="animation-delay:' + (i * 0.07).toFixed(2) + 's">';
+    g += pol([P(e.x, e.z + s, 0), P(e.x + s, e.z + s, 0), P(e.x + s, e.z + s, e.h), P(e.x, e.z + s, e.h)], e.c[1]);
+    g += pol([P(e.x + s, e.z, 0), P(e.x + s, e.z + s, 0), P(e.x + s, e.z + s, e.h), P(e.x + s, e.z, e.h)], e.c[2]);
+    g += pol([P(e.x, e.z, e.h), P(e.x + s, e.z, e.h), P(e.x + s, e.z + s, e.h), P(e.x, e.z + s, e.h)], e.c[0]);
+    var v = P(e.x + s / 2, e.z + s / 2, e.h);
+    if (e.t != null) { g += '<text x="' + v[0].toFixed(1) + '" y="' + (v[1] - 9).toFixed(1) + '" text-anchor="middle" class="nr">' + e.t + '</text>'; pct.push([v[0] - 16, v[1] - 24], [v[0] + 16, v[1] - 24]); }
+    corp += g + '</g>';
+  }
+  var et = (opt && opt.jos) || [];
+  for (i = 0; i < et.length; i++) { var q = P(et[i].x + s / 2, zm + 0.85, 0); corp += '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 9).toFixed(1) + '" text-anchor="middle" class="et">' + et[i].t + '</text>'; pct.push([q[0] - 38, q[1] + 15], [q[0] + 38, q[1] + 15]); }
+  var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (i = 0; i < pct.length; i++) { x0 = Math.min(x0, pct[i][0]); x1 = Math.max(x1, pct[i][0]); y0 = Math.min(y0, pct[i][1]); y1 = Math.max(y1, pct[i][1]); }
+  return '<svg viewBox="' + (x0 - 6).toFixed(0) + ' ' + (y0 - 6).toFixed(0) + ' ' + (x1 - x0 + 12).toFixed(0) + ' ' + (y1 - y0 + 12).toFixed(0) + '" aria-hidden="true" focusable="false">' + corp + '</svg>';
+};
+  var $ = function (s) { return document.querySelector(s); };
+  var lei = function (n) { return Number(n).toLocaleString('ro-RO') + ' lei'; };
+  var pune = function (s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o[k] == null ? '' : o[k]; }); };
+  var incet = false; try { incet = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  document.documentElement.classList.add('js');
+
+  // de unde a venit omul: demo.alesign.net/salut?sursa=tiktok_bio duce sursa mai departe, în formularul listei
+  try {
+    var surse = ['tiktok_bio', 'ig_dm', 'ig_comentariu', 'fb', 'linkedin_bio', 'site'];
+    var s = new URLSearchParams(location.search).get('sursa');
+    if (surse.indexOf(s) >= 0) document.querySelectorAll('a[data-lista]').forEach(function (a) { a.href = a.href.replace(/sursa=[a-z_]+/, 'sursa=' + s); });
+  } catch (e) {}
+
+  // capturile: foile vin una peste alta pe măsură ce derulezi prin secțiune
+  var stiva = $('#stiva');
+  if (stiva && !incet) {
+    var pas = function () {
+      var r = stiva.getBoundingClientRect(), tot = r.height - window.innerHeight;
+      var p = tot > 0 ? Math.min(1, Math.max(0, -r.top / tot)) : 1;
+      var n = String(Math.min(N, 1 + Math.floor(p * N)));
+      if (stiva.getAttribute('data-pas') !== n) stiva.setAttribute('data-pas', n);
+    };
+    window.addEventListener('scroll', pas, { passive: true }); window.addEventListener('resize', pas); pas();
+  } else if (stiva) { stiva.setAttribute('data-pas', String(N)); }
+
+  // bara de citit: cât din pagină ai parcurs
+  var bara = $('#citit');
+  if (bara) {
+    var citit = function () { var h = document.documentElement.scrollHeight - window.innerHeight; bara.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 1).toFixed(3) + ')'; };
+    window.addEventListener('scroll', citit, { passive: true }); window.addEventListener('resize', citit); citit();
+  }
+
+  // graficele pornesc când ajung în ecran
+  var vazut = function (el) { if (!el) return; if (!('IntersectionObserver' in window) || incet) { el.classList.add('vazut'); return; } var o = new IntersectionObserver(function (v) { if (v[0].isIntersecting) { el.classList.add('vazut'); o.disconnect(); } }, { threshold: 0.25 }); o.observe(el); };
+  vazut($('#g-munca'));
+
+  // „Ai deja un site?”: răspunsul alege pachetul de pornire, după aceeași regulă ca în Mostră
+  var butoane = document.querySelectorAll('.alege button');
+  butoane.forEach(function (b) {
+    b.addEventListener('click', function () {
+      butoane.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); var r = document.getElementById(x.getAttribute('data-r')); if (r) r.classList.toggle('vad', x === b); });
+      var t = $('#pachet-text'); if (t) t.hidden = true;
+    });
+  });
+
+  // clipul pornește doar la apăsare, cu sunet
+  var card = $('#clip'), v = $('#video'), ecran = $('#ecran');
+  var stricat = function () { if (card) { card.classList.remove('pornit'); card.classList.add('stricat'); } };
+  var porneste = function () { if (!v || !v.src || card.classList.contains('pornit')) return; card.classList.add('pornit'); v.controls = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+  if (ecran) ecran.addEventListener('click', porneste);
+  if (v) v.addEventListener('error', stricat);
+
+  // prețurile, oferta și clipul, la zi
+  fetch('/api/salut').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d) return;
+    var pr = d.preturi || {};
+    document.querySelectorAll('[data-pret]').forEach(function (e) { var k = e.getAttribute('data-pret'); if (pr[k] > 0) { e.textContent = lei(pr[k]); var p = e.closest('.pret'); if (p) p.hidden = false; } });
+    document.querySelectorAll('[data-daca]').forEach(function (e) { if (pr[e.getAttribute('data-daca')] > 0) e.hidden = false; });
+    var ul = $('#oferta'), o = d.oferte || {}, li = function (t) { var x = document.createElement('li'); x.textContent = t; ul.appendChild(x); };
+    var nr = function (x) { x = Number(x); return x > 0 && x < 100 ? x : null; };
+    var pl = o.lista ? nr(o.lista.lunar) : null, pf = o.fondator ? nr(o.fondator.prezenta) : null, pg = o.fondator ? nr(o.fondator.crestere) : null;
+    var zi = null;
+    if (o.lista && o.lista.pana_la) { var dz = new Date(o.lista.pana_la); if (!isNaN(dz)) zi = dz.toLocaleDateString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Bucharest' }); }
+    if (ul && o.lista) {
+      li(pune(TXT.lunar, { p: o.lista.lunar }));
+      if (o.lista.cu_recomandare) li(pune(TXT.adus, { p: o.lista.cu_recomandare }));
+      if (zi) li(pune(TXT.pana, { zi: zi }));
+    }
+    if (ul && o.fondator) li(pune(TXT.fondator, o.fondator));
+    // amintirea de la mijlocul paginii: cu procentul și data, doar când oferta le are pe amândouă
+    var am = $('#aminte-reducere'); if (am && pl && zi) am.textContent = pune(TXT.aminte, { p: pl, zi: zi });
+    // graficul prețului: întreg, pe listă, ca Fondator. Doar procentele ofertei (numere), nimic calculat în lei.
+    var gp = $('#g-pret'), loc = $('#g-pret-svg');
+    if (gp && loc && pl && pf) {
+      var el = [{ x: 0, z: 0, h: 100, c: CUL[2], t: '100 %' }, { x: 2.2, z: 0, h: 100 - pl, c: CUL[1], t: (100 - pl) + ' %' }, { x: 4.4, z: 0, h: 100 - pf, c: CUL[0], t: (100 - pf) + ' %' }];
+      loc.innerHTML = prisme(el, { k: 0.95, s: 1.15, jos: [{ x: 0, t: TXT.pretEt[0] }, { x: 2.2, t: TXT.pretEt[1] }, { x: 4.4, t: TXT.pretEt[2] }] });
+      gp.setAttribute('aria-label', TXT.pretTitlu + ': ' + TXT.pretEt[0] + ' 100 %, ' + TXT.pretEt[1] + ' ' + (100 - pl) + ' %, ' + TXT.pretEt[2] + ' ' + (100 - pf) + ' %');
+      var nt = $('#g-pret-nota'); if (nt && pg) nt.textContent = pune(TXT.pretNota, { p: pg });
+      gp.classList.add('are'); vazut(gp);
+    }
+    if (d.clip && d.clip.url && card && v) { v.src = d.clip.url; card.classList.add('are'); var er = $('#erou'); if (er) er.classList.add('cu-clip'); if (v.error) stricat(); }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
