@@ -1,32 +1,11 @@
 // Vercel serverless: /m/<slug> → RPC mostra_date + mostra_vizualizare (blochează prețurile la prima deschidere) + catalog_public(slug) → pagina Mostrei.
-// 3 dec. 2026: /m/<slug> deschide întâi pagina de pornire (sigla, câteva fraze, butonul Mostrei și, dacă firma are un clip filmat de
-// Alexandru în Storage, la demo-video/<lead_id>/clip.*, butonul clipului). Mostra însăși e la /m/<slug>?p=mostra.
-import { randeazaMostra, mostraExpirata, mostraDejaClient, termenPentru } from '../lib/mostra.js';
-import { randeazaUsa } from '../lib/mostra-usa.js';
+import { randeazaMostra, mostraExpirata, mostraDejaClient } from '../lib/mostra.js';
 
 const URL_SB = process.env.SUPABASE_URL;
 const KEY_SB = process.env.SUPABASE_KEY;
-const KEY_SERV = process.env.SUPABASE_SERVICE_KEY;
 const H = () => ({ apikey: KEY_SB, Authorization: `Bearer ${KEY_SB}`, 'Content-Type': 'application/json' });
+const TERMEN = { beauty: 'salon', salon: 'salon', wellness: 'spa', spa: 'spa', barbershop: 'barbershop', frizerie: 'frizerie', horeca: 'restaurant', restaurant: 'restaurant', cafenea: 'cafenea', medical: 'clinică', clinica: 'clinică', dental: 'cabinet stomatologic', stomatologie: 'cabinet stomatologic', estetic: 'clinică de estetică', imobiliare: 'agenție imobiliară', fitness: 'sală de fitness' };
 const rpc = async (fn, body) => { const r = await fetch(`${URL_SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H(), body: JSON.stringify(body) }); if (!r.ok) return null; const t = await r.text(); try { return t ? JSON.parse(t) : null; } catch { return null; } };
-
-// Clipul firmei: cel mai nou fișier clip.mp4 / clip.mov / clip.webm din folderul leadului, cu un link semnat de 6 ore.
-// Orice lipsă (cheia, găleata, fișierul) înseamnă „fără clip”: pagina de pornire rămâne doar cu butonul Mostrei.
-export async function clipPentru(leadId, { f = fetch, url = URL_SB, cheie = KEY_SERV } = {}) {
-  if (!url || !cheie || !/^\d+$/.test(String(leadId || ''))) return null;
-  const hs = { apikey: cheie, Authorization: `Bearer ${cheie}`, 'Content-Type': 'application/json' };
-  try {
-    const l = await f(`${url}/storage/v1/object/list/demo-video`, { method: 'POST', headers: hs, body: JSON.stringify({ prefix: `${leadId}/`, limit: 20, sortBy: { column: 'updated_at', order: 'desc' } }) });
-    if (!l.ok) return null;
-    const lista = await l.json();
-    const fis = (Array.isArray(lista) ? lista : []).find((x) => x && x.id && /^clip\.(mp4|mov|webm)$/i.test(String(x.name || '')));
-    if (!fis) return null;
-    const s = await f(`${url}/storage/v1/object/sign/demo-video/${leadId}/${fis.name}`, { method: 'POST', headers: hs, body: JSON.stringify({ expiresIn: 21600 }) });
-    if (!s.ok) return null;
-    const j = await s.json();
-    return j && j.signedURL ? { url: `${url}/storage/v1${j.signedURL}`, nume: fis.name } : null;
-  } catch { return null; }
-}
 
 export default async function handler(req, res) {
   const slug = String(req.query.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80);
@@ -40,16 +19,8 @@ export default async function handler(req, res) {
     // clientul care apasă iar pe linkul Mostrei (SQL 26: mostra_date dă și statusul): fără configurator, fără cerere nouă; îl trimitem la spațiul lui
     if (m.status === 'Client') { res.setHeader('Cache-Control', 'private, no-store'); res.status(200).send(mostraDejaClient({ firma: m.firma })); return; }
 
-    // pagina de pornire: la fiecare firmă, cât omul n-a apăsat încă „Deschide Mostra”. Deschiderea linkului se numără aici, o singură dată.
-    const dinUsa = String(req.query.p || '') === 'mostra';
-    if (!dinUsa) {
-      const [clip] = await Promise.all([clipPentru(m.lead_id), rpc('mostra_vizualizare', { p_slug: slug })]);
-      res.setHeader('Cache-Control', 'private, no-store');
-      res.status(200).send(randeazaUsa({ firma: m.firma, rating: m.rating, nr_recenzii: m.nr_recenzii, expira_la: m.mostra_expira, clip, mostra_url: `/m/${slug}?p=mostra` }));
-      return;
-    }
-
-    // Mostra se deschide doar din pagina de pornire, unde linkul a fost deja numărat și prețurile blocate (mostra_vizualizare)
+    // întâi vizualizarea (fixează prețurile 7 zile de la prima deschidere), apoi catalogul cu prețurile blocate
+    await rpc('mostra_vizualizare', { p_slug: slug });
     const catalog = (await rpc('catalog_public', { p_slug: slug })) || { pachete: [], module: [], reguli: {}, setari: {}, blocat: {} };
 
     const scor = m.audit_scor == null ? null : Number(m.audit_scor);
@@ -57,9 +28,7 @@ export default async function handler(req, res) {
     const host = req.headers.host || 'demo.alesign.net';
     const d = {
       slug, firma: m.firma, zona: m.zona, rating: m.rating, nr_recenzii: m.nr_recenzii,
-      termen: termenPentru(m.nisa, m.firma),
-      // „Mulțumesc pentru discuție” doar când am vorbit: statusul „Interesat” îl pune Alexandru după apel
-      vorbit: m.status === 'Interesat',
+      termen: TERMEN[String(m.nisa || '').toLowerCase()] || 'firmă',
       ramura, scor: scor == null && ramura === 'site_slab' ? 0 : scor,
       probleme: Array.isArray(m.audit_probleme) ? m.audit_probleme : [],
       demo_url: `https://${host}/${m.demo_slug}`,
@@ -69,7 +38,7 @@ export default async function handler(req, res) {
       // ramura decide ce recomand: fără site → Growth (cu Launch ca punct de pornire); site slab → Growth; site bun → Growth
       recomandat: 'crestere',
     };
-    if (ramura === 'site_slab' && scor == null) d.probleme = [{ vazut: 'Site-ul nu s-a încărcat când l-am testat.', costa: 'Cine a intrat în acel moment a dat de o pagină care nu se deschide.', facem: 'Îl repun pe picioare odată cu Website Refresh.' }, ...d.probleme];
+    if (ramura === 'site_slab' && scor == null) d.probleme = [{ vazut: 'Site-ul nu s-a încărcat când l-am testat.', costa: 'Cine a intrat în acel moment a dat de o pagină care nu se deschide.', facem: 'Îl repunem pe picioare odată cu Website Refresh.' }, ...d.probleme];
 
     res.setHeader('Cache-Control', 'private, no-store');
     res.status(200).send(randeazaMostra(d));
