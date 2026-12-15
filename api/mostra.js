@@ -3,6 +3,7 @@
 // Alexandru în Storage, la demo-video/<lead_id>/clip.*, butonul clipului). Mostra însăși e la /m/<slug>?p=mostra.
 // 8 dec. 2026: PROGRAMARE_URL (variabilă în Vercel, adresa paginii de programat apeluri) ajunge în Mostră ca link; fără ea, nimic nu se schimbă.
 // 15 dec. 2026: termenul Mostrei se scrie pe pagini doar când e fix (termenFix). Cât Mostra nu e trimisă, baza îl mută în fiecare noapte (SQL 168).
+// 16 dec. 2026: pagina de pornire primește și nișa firmei (din același mostra_date), ca să aleagă poza din decor la firmele fără clip.
 import { randeazaMostra, mostraExpirata, mostraDejaClient, termenPentru } from '../lib/mostra.js';
 import { randeazaUsa } from '../lib/mostra-usa.js';
 
@@ -62,7 +63,7 @@ export default async function handler(req, res) {
     if (!dinUsa) {
       const [clip, fix] = await Promise.all([clipPentru(m.lead_id), termenFix(m.lead_id), rpc('mostra_vizualizare', { p_slug: slug })]);
       res.setHeader('Cache-Control', 'private, no-store');
-      res.status(200).send(randeazaUsa({ firma: m.firma, rating: m.rating, nr_recenzii: m.nr_recenzii, expira_la: m.mostra_expira, termen_fix: fix === true, clip, mostra_url: `/m/${slug}?p=mostra` }));
+      res.status(200).send(randeazaUsa({ firma: m.firma, nisa: m.nisa, rating: m.rating, nr_recenzii: m.nr_recenzii, expira_la: m.mostra_expira, termen_fix: fix === true, clip, mostra_url: `/m/${slug}?p=mostra` }));
       return;
     }
 
